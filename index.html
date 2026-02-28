@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movement Through Time</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+
+  /* FULL SCREEN BACKGROUND */
+  background-image: url("14x14_Back-to-Earth_Fb_600x600.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: white;
+}
+
+/* optional overlay for readability */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.45);
+  z-index: -1;
+}
+
+.title {
+  font-size: 32px;
+}
+
+.instruction {
+  margin-bottom: 40px;
+}
+
+/* TIMELINE */
+.timeline {
+  position: relative;
+  width: 90%;
+  max-width: 900px;
+  margin: auto;
+  height: 80px;
+}
+
+.line {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  height: 4px;
+  background: gray;
+}
+
+.dot {
+  width: 22px;
+  height: 22px;
+  background: #555;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  border: 2px solid white;
+}
+
+.dot:nth-child(2) { left: 5%; }
+.dot:nth-child(3) { left: 25%; }
+.dot:nth-child(4) { left: 45%; }
+.dot:nth-child(5) { left: 65%; }
+.dot:nth-child(6) { left: 85%; }
+
+.dot:hover {
+  background: black;
+}
+
+/* CARD */
+.card {
+  display: none;
+  width: 90%;
+  max-width: 500px;
+  margin: 30px auto;
+  padding: 20px;
+  background: rgba(0,0,0,0.7);
+  border-radius: 15px;
+  color: white;
+  text-align: left;
+}
+
+/* IMAGES */
+.art-img {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  display: none;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border: none;
+  background: cyan;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+@media (max-width:600px) {
+  .title { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<p><strong>Bacia, Jopard B. BSCS - 1D</strong></p>
+<p><strong>ART APPRECIATION</strong></p>
+
+<h1 class="title">Movement Through Time</h1>
+<p class="instruction">Click the dots to explore each art movement</p>
+
+<div class="timeline">
+  <div class="line"></div>
+  <div class="dot" data-movement="renaissance"></div>
+  <div class="dot" data-movement="baroque"></div>
+  <div class="dot" data-movement="impressionism"></div>
+  <div class="dot" data-movement="modernism"></div>
+  <div class="dot" data-movement="cubism"></div>
+</div>
+
+<div class="card" id="card">
+
+  <!-- IMAGES -->
+  <img id="renaissanceImg" class="art-img" src="Renaissance-Art.jpg" alt="Renaissance Art">
+  <img id="baroqueImg" class="art-img" src="6780183fbe4b4b803f9ff984_1.webp" alt="Baroque Art">
+  <img id="impressionismImg" class="art-img" src="claude-monet-impression-sunrise.jpg" alt="Impressionism Art">
+  <img id="modernismImg" class="art-img" src="kandkinsky-composition-vii-1913.jpg" alt="Modernism Art">
+  <img id="cubismImg" class="art-img" src="1130-013940896373-cubism-legacy-900x450-c.jpg" alt="Cubism Art">
+
+  <h2 id="movementTitle"></h2>
+  <p id="context"></p>
+  <p id="artists"></p>
+  <p id="characteristics"></p>
+  <p id="evolution"></p>
+
+  <button onclick="closeCard()">Close</button>
+</div>
+
+<script>
+const data = {
+  renaissance: {
+    title: "Renaissance (14th–17th Century)",
+    context: "A cultural rebirth in Europe focused on realism and humanism.",
+    artists: "Leonardo da Vinci, Michelangelo, Raphael.",
+    characteristics: "Realism, perspective, anatomy accuracy.",
+    evolution: "Art became realistic and balanced."
+  },
+  baroque: {
+    title: "Baroque (17th Century)",
+    context: "Art filled with emotion and drama.",
+    artists: "Caravaggio, Rembrandt, Bernini.",
+    characteristics: "Strong contrast, dramatic lighting.",
+    evolution: "Light and shadow created storytelling."
+  },
+  impressionism: {
+    title: "Impressionism (19th Century)",
+    context: "Captured light and everyday scenes.",
+    artists: "Claude Monet, Degas, Renoir.",
+    characteristics: "Loose brush strokes, bright colors.",
+    evolution: "Light and color became more important."
+  },
+  modernism: {
+    title: "Modernism (20th Century)",
+    context: "Artists experimented and broke tradition.",
+    artists: "Picasso, Kandinsky, Dalí.",
+    characteristics: "Abstract forms and bold colors.",
+    evolution: "Art became expressive and conceptual."
+  },
+  cubism: {
+    title: "Cubism (Early 20th Century)",
+    context: "Objects shown from multiple angles.",
+    artists: "Pablo Picasso, Georges Braque.",
+    characteristics: "Geometric shapes, fragmented forms.",
+    evolution: "Perspective became abstract."
+  }
+};
+
+const dots = document.querySelectorAll(".dot");
+const images = document.querySelectorAll(".art-img");
+const card = document.getElementById("card");
+
+dots.forEach(dot => {
+  dot.addEventListener("click", () => {
+
+    const movement = dot.dataset.movement;
+    const info = data[movement];
+
+    // hide all images
+    images.forEach(img => img.style.display = "none");
+
+    // show selected image
+    document.getElementById(movement + "Img").style.display = "block";
+
+    document.getElementById("movementTitle").textContent = info.title;
+    document.getElementById("context").textContent = info.context;
+    document.getElementById("artists").textContent = info.artists;
+    document.getElementById("characteristics").textContent = info.characteristics;
+    document.getElementById("evolution").textContent = info.evolution;
+
+    card.style.display = "block";
+  });
+});
+
+function closeCard() {
+  card.style.display = "none";
+}
+</script>
+
+</body>
+</html>
